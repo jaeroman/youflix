@@ -6,8 +6,64 @@ export const Users: CollectionConfig = {
     useAsTitle: 'email',
   },
   auth: true,
+  access: {
+    create: () => true,
+    read: ({ req: { user } }) => {
+      if (!user) return false
+      if (user.roles?.includes('admin')) return true
+      return { id: { equals: user.id } }
+    },
+    update: ({ req: { user } }) => {
+      if (!user) return false
+      if (user.roles?.includes('admin')) return true
+      return { id: { equals: user.id } }
+    },
+    delete: ({ req: { user } }) => {
+      if (!user) return false
+      return user.roles?.includes('admin') || false
+    },
+  },
   fields: [
-    // Email added by default
-    // Add more fields as needed
+    {
+      name: 'firstName',
+      type: 'text',
+      required: true,
+    },
+    {
+      name: 'lastName',
+      type: 'text',
+      required: true,
+    },
+    {
+      name: 'subscriptionStatus',
+      type: 'select',
+      options: ['active', 'inactive', 'canceled'],
+      defaultValue: 'inactive',
+      required: true,
+    },
+    {
+      name: 'subscriptionType',
+      type: 'select',
+      options: ['free', 'pro'],
+      defaultValue: 'free',
+      required: true,
+    },
+    {
+      name: 'stripeCustomerId',
+      type: 'text',
+    },
+    {
+      name: 'stripeSubscriptionId',
+      type: 'text',
+    },
+    {
+      name: 'roles',
+      type: 'select',
+      hasMany: true,
+      options: ['admin', 'editor', 'user'],
+      defaultValue: ['user'],
+      required: true,
+      saveToJWT: true,
+    },
   ],
 }

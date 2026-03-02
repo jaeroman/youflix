@@ -7,6 +7,11 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { Shows } from './collections/Shows'
+import { Seasons } from './collections/Seasons'
+import { Episodes } from './collections/Episodes'
+import { Movies } from './collections/Movies'
+import { Genres } from './collections/Genres'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -18,7 +23,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media],
+  collections: [Users, Media, Shows, Seasons, Episodes, Movies, Genres],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
