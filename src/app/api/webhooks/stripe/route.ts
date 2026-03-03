@@ -54,5 +54,30 @@ export async function POST(req: Request) {
     }
   }
 
+  if (event.type === 'customer.subscription.deleted') {
+    const subscription = event.data.object as Stripe.Subscription
+    const userId = subscription.metadata.userId
+
+    if (userId) {
+      try {
+        const payload = await getPayload({ config: configPromise })
+
+        await payload.update({
+          collection: 'users',
+          id: userId,
+          data: {
+            subscriptionStatus: 'canceled',
+            subscriptionType: 'free',
+          },
+        })
+
+        console.log(`Successfully canceled user ${userId}'s subscription!`)
+      } catch (error) {
+        console.error('Error updating Payload user:', error)
+        return NextResponse.json({ error: 'Error updating user' }, { status: 500 })
+      }
+    }
+  }
+
   return NextResponse.json({ received: true })
 }

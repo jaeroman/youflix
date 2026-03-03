@@ -55,7 +55,9 @@ export default async function HomePage(): Promise<React.JSX.Element> {
         <div className="flex items-center gap-6 max-[480px]:hidden">
           {user ? (
             <>
-              <span className="text-sm text-[#aaa]">{user.email}</span>
+              <Link className="font-bold" href="/account">
+                {user.firstName} {user.lastName}
+              </Link>
               {user.subscriptionType !== 'pro' && (
                 <Button text="Subscribe Now" link="/subscribe/upgrade" primary={false} />
               )}
