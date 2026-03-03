@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { getPayload } from 'payload'
 import React from 'react'
 import Button from '@/components/Button'
+import ScrollableRow from '@/components/ScrollableRow'
 
 import LogoutButton from '@/components/LogoutButton'
 
@@ -46,16 +47,16 @@ export default async function HomePage(): Promise<React.JSX.Element> {
   const featured: Movie | undefined = movies.find((m) => getImageUrl(m.thumbnail) !== null)
 
   return (
-    <>
+    <main className="min-h-screen bg-netflix-bg pb-20">
       {/* ── Navbar ── */}
-      <nav className="flex items-center justify-between px-12 py-4 bg-gradient-to-b from-black/80 to-transparent fixed top-0 left-0 right-0 z-50 max-md:px-5 max-md:py-3">
-        <span className="text-[28px] font-extrabold text-netflix-red tracking-tight max-md:text-[22px]">
+      <nav className="flex items-center justify-between px-5 md:px-12 py-4 bg-gradient-to-b from-black/80 to-transparent fixed top-0 left-0 right-0 z-50">
+        <span className="text-[22px] md:text-[28px] font-extrabold text-netflix-red tracking-tight">
           YOUFLIX
         </span>
         <div className="flex items-center gap-6 max-[480px]:hidden">
           {user ? (
             <>
-              <Link className="font-bold" href="/account">
+              <Link className="font-bold text-white hover:text-gray-300 transition" href="/account">
                 {user.firstName} {user.lastName}
               </Link>
               {user.subscriptionType !== 'pro' && (
@@ -84,125 +85,142 @@ export default async function HomePage(): Promise<React.JSX.Element> {
 
       {/* ── Hero ── */}
       {featured ? (
-        <section className="relative h-[75vh] min-h-[480px] flex items-end px-12 pb-16 overflow-hidden max-md:h-[55vh] max-md:min-h-[360px] max-md:px-5 max-md:pb-10">
-          <div className="hero-gradient absolute inset-0 z-0">
-            {getImageUrl(featured.thumbnail) && (
-              <img
-                src={getImageUrl(featured.thumbnail) as string}
-                alt={featured.title}
-                className="w-full h-full object-cover"
-              />
-            )}
-          </div>
-          <div className="relative z-10 max-w-[550px]">
-            <div className="flex gap-3 text-[13px] text-[#999] mb-2">
+        <section className="relative w-full h-[70vh] min-h-[500px] bg-black mb-12 flex items-end pb-24 px-5 md:px-12 overflow-hidden">
+          {getImageUrl(featured.thumbnail) && (
+            <img
+              src={getImageUrl(featured.thumbnail) as string}
+              alt={featured.title}
+              className="absolute inset-0 w-full h-full object-cover z-0"
+            />
+          )}
+          {/* Left-to-right dark gradient for text readability */}
+          <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/50 to-transparent z-10" />
+          {/* Bottom-to-top gradient to seamlessly blend into the page background */}
+          <div className="absolute inset-0 bg-gradient-to-t from-netflix-bg via-transparent to-transparent z-10" />
+
+          <div className="relative z-20 max-w-2xl">
+            <div className="flex gap-3 text-sm text-gray-300 mb-3 font-semibold">
               {featured.year && <span>{featured.year}</span>}
               {featured.genres && (
                 <span className="text-netflix-red">{getGenreNames(featured.genres)}</span>
               )}
             </div>
-            <h1 className="text-5xl font-extrabold m-0 mb-3 leading-tight max-md:text-[32px] max-[480px]:text-[26px]">
+            <h1 className="text-4xl md:text-6xl font-extrabold text-white mb-4 leading-tight">
               {featured.title}
             </h1>
             {featured.description && (
-              <p className="text-[15px] text-[#ccc] m-0 mb-5 leading-relaxed line-clamp-3 max-[480px]:text-[13px]">
+              <p className="text-base md:text-lg text-gray-300 mb-8 line-clamp-3">
                 {featured.description}
               </p>
             )}
+            <div className="flex gap-4">
+              <Link
+                href={`/movies/${featured.id}`}
+                className="px-6 md:px-8 py-3 md:py-4 bg-white text-black font-bold rounded hover:bg-gray-200 transition flex items-center gap-2"
+              >
+                ▶ Play
+              </Link>
+              <Link
+                href={`/movies/${featured.id}`}
+                className="px-6 md:px-8 py-3 md:py-4 bg-white/20 text-white font-bold rounded hover:bg-white/30 transition flex items-center gap-2"
+              >
+                More Info
+              </Link>
+            </div>
           </div>
         </section>
       ) : (
-        <div className="h-20" />
+        <div className="h-24" />
       )}
 
       {/* ── Movies Row ── */}
-      <section className="px-12 mb-10 max-md:px-5 max-md:mb-7">
-        <h2 className="text-[22px] font-bold m-0 mb-4">Movies</h2>
+      {/* Negative top margin pulls the rows up to overlap the bottom of the Hero gradient slightly */}
+      <section className="px-5 md:px-12 mb-12 -mt-16 relative z-30">
+        <h2 className="text-xl md:text-[22px] font-bold text-white mb-4">Trending Movies</h2>
         {movies.length === 0 ? (
-          <p className="text-center py-20 px-12 text-[#666] text-base">
+          <p className="text-center py-10 text-[#666] text-base">
             No movies yet. Add some from the admin panel.
           </p>
         ) : (
-          <div className="flex gap-3 overflow-x-auto scroll-smooth pb-2 scrollbar-hidden">
+          <ScrollableRow>
             {movies.map((movie) => {
-              const imgUrl = getImageUrl(movie.thumbnail)
+              const imgUrl = getImageUrl(movie.thumbnail) || '/placeholder.jpg'
               return (
-                <Link href={`/movies/${movie.id}`} key={movie.id}>
-                  <div className="flex-none w-[220px] cursor-pointer transition-transform duration-200 rounded-md overflow-hidden bg-netflix-card hover:scale-105 max-md:w-[160px] max-[480px]:w-[140px]">
-                    <div className="relative w-full aspect-[2/3] bg-[#222]">
-                      {imgUrl && (
-                        <img
-                          src={imgUrl}
-                          alt={movie.title}
-                          loading="lazy"
-                          className="w-full h-full object-cover"
-                        />
-                      )}
+                <Link
+                  href={`/movies/${movie.id}`}
+                  key={movie.id}
+                  className="relative flex-none w-[140px] md:w-[220px] aspect-[2/3] rounded-md overflow-hidden snap-start transition-transform duration-300 hover:scale-105 hover:z-10 group bg-netflix-card"
+                >
+                  <img
+                    src={imgUrl}
+                    alt={movie.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
+                  {/* Hover Info Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3 md:p-4">
+                    <p className="text-sm md:text-base font-bold text-white mb-1 line-clamp-2">
+                      {movie.title}
+                    </p>
+                    <div className="flex items-center gap-2 text-xs text-gray-300 mb-1">
+                      {movie.year && <span>{movie.year}</span>}
                     </div>
-                    <div className="px-3 py-2.5">
-                      <p className="text-sm font-semibold m-0 mb-1 whitespace-nowrap overflow-hidden text-ellipsis">
-                        {movie.title}
+                    {movie.genres && (
+                      <p className="text-[10px] md:text-[11px] text-netflix-red line-clamp-1">
+                        {getGenreNames(movie.genres)}
                       </p>
-                      {movie.year && <p className="text-xs text-[#888] m-0">{movie.year}</p>}
-                      {movie.genres && (
-                        <p className="text-[11px] text-netflix-red mt-1 m-0 whitespace-nowrap overflow-hidden text-ellipsis">
-                          {getGenreNames(movie.genres)}
-                        </p>
-                      )}
-                    </div>
+                    )}
                   </div>
                 </Link>
               )
             })}
-          </div>
+          </ScrollableRow>
         )}
       </section>
 
       {/* ── TV Shows Row ── */}
-      <section className="px-12 mb-10 max-md:px-5 max-md:mb-7">
-        <h2 className="text-[22px] font-bold m-0 mb-4">TV Shows</h2>
+      <section className="px-5 md:px-12 relative z-30">
+        <h2 className="text-xl md:text-[22px] font-bold text-white mb-4">Binge-Worthy TV Shows</h2>
         {shows.length === 0 ? (
-          <p className="text-center py-20 px-12 text-[#666] text-base">
+          <p className="text-center py-10 text-[#666] text-base">
             No shows yet. Add some from the admin panel.
           </p>
         ) : (
-          <div className="flex gap-3 overflow-x-auto scroll-smooth pb-2 scrollbar-hidden">
+          <ScrollableRow>
             {shows.map((show) => {
-              const imgUrl = getImageUrl(show.coverImage)
+              const imgUrl = getImageUrl(show.coverImage) || '/placeholder.jpg'
               return (
-                <Link href={`/shows/${show.id}`} key={show.id}>
-                  <div
-                    className="flex-none w-[220px] cursor-pointer transition-transform duration-200 rounded-md overflow-hidden bg-netflix-card hover:scale-105 max-md:w-[160px] max-[480px]:w-[140px]"
-                    key={show.id}
-                  >
-                    <div className="relative w-full aspect-[2/3] bg-[#222]">
-                      {imgUrl && (
-                        <img
-                          src={imgUrl}
-                          alt={show.title}
-                          loading="lazy"
-                          className="w-full h-full object-cover"
-                        />
-                      )}
+                <Link
+                  href={`/shows/${show.id}`}
+                  key={show.id}
+                  className="relative flex-none w-[140px] md:w-[220px] aspect-[2/3] rounded-md overflow-hidden snap-start transition-transform duration-300 hover:scale-105 hover:z-10 group bg-netflix-card"
+                >
+                  <img
+                    src={imgUrl}
+                    alt={show.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
+                  {/* Hover Info Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3 md:p-4">
+                    <p className="text-sm md:text-base font-bold text-white mb-1 line-clamp-2">
+                      {show.title}
+                    </p>
+                    <div className="flex items-center gap-2 text-xs text-gray-300 mb-1">
+                      {show.year && <span>{show.year}</span>}
                     </div>
-                    <div className="px-3 py-2.5">
-                      <p className="text-sm font-semibold m-0 mb-1 whitespace-nowrap overflow-hidden text-ellipsis">
-                        {show.title}
+                    {show.genre && (
+                      <p className="text-[10px] md:text-[11px] text-netflix-red line-clamp-1">
+                        {getGenreNames(show.genre)}
                       </p>
-                      {show.year && <p className="text-xs text-[#888] m-0">{show.year}</p>}
-                      {show.genre && (
-                        <p className="text-[11px] text-netflix-red mt-1 m-0 whitespace-nowrap overflow-hidden text-ellipsis">
-                          {getGenreNames(show.genre)}
-                        </p>
-                      )}
-                    </div>
+                    )}
                   </div>
                 </Link>
               )
             })}
-          </div>
+          </ScrollableRow>
         )}
       </section>
-    </>
+    </main>
   )
 }
