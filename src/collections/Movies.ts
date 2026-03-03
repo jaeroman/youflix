@@ -42,7 +42,7 @@ export const Movies: CollectionConfig = {
       access: {
         read: ({ req: { user } }) => {
           if (!user) return false
-          return user.subscriptionStatus === 'active'
+          return user.subscriptionType === 'pro'
         },
       },
     },

@@ -155,9 +155,12 @@ export default async function SingleShowPage({
                         </div>
 
                         {episode.videoPlaybackId ? (
-                          <button className="shrink-0 flex items-center gap-1.5 px-5 py-2 bg-white text-black font-semibold rounded text-sm cursor-pointer transition-[background] hover:bg-white/85">
+                          <Link
+                            href={`/watch/episode/${episode.id}`}
+                            className="shrink-0 flex items-center gap-1.5 px-5 py-2 bg-white text-black font-semibold rounded text-sm cursor-pointer transition-[background] hover:bg-white/85"
+                          >
                             <span>▶</span> Play
-                          </button>
+                          </Link>
                         ) : (
                           <span className="shrink-0 text-xs text-[#555] px-3 py-1.5 border border-[#333] rounded">
                             Unavailable

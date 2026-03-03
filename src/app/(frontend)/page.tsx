@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getPayload } from 'payload'
 import React from 'react'
+import Button from '@/components/Button'
 
 import LogoutButton from '@/components/LogoutButton'
 
@@ -55,6 +56,9 @@ export default async function HomePage(): Promise<React.JSX.Element> {
           {user ? (
             <>
               <span className="text-sm text-[#aaa]">{user.email}</span>
+              {user.subscriptionType !== 'pro' && (
+                <Button text="Subscribe Now" link="/subscribe/upgrade" primary={false} />
+              )}
               <LogoutButton />
             </>
           ) : (

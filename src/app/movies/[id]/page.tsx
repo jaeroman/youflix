@@ -89,9 +89,12 @@ export default async function SingleMoviePage({
 
           <div className="flex gap-3">
             {movie.videoPlaybackId ? (
-              <button className="flex items-center gap-2 px-8 py-3.5 bg-white text-black font-bold rounded-md text-base cursor-pointer transition-[background] hover:bg-white/85">
-                <span className="text-xl">▶</span> Play
-              </button>
+              <Link
+                href={`/watch/movie/${movie.id}`}
+                className="px-8 py-4 bg-white text-black font-bold rounded hover:bg-gray-200 transition flex items-center gap-2 text-xl w-max"
+              >
+                <span>▶</span> Play Movie
+              </Link>
             ) : (
               <Link
                 href="/subscribe"

@@ -75,7 +75,6 @@ export default function ChoosePlanPage(): React.JSX.Element {
 
     try {
       if (selectedPlan === 'free') {
-        // --- LOGIC FOR FREE PLAN (Safe to patch from client) ---
         const meRes: Response = await fetch('/api/users/me', {
           method: 'GET',
           headers: { 'Content-Type': 'application/json' },
@@ -88,7 +87,7 @@ export default function ChoosePlanPage(): React.JSX.Element {
         const updateRes: Response = await fetch(`/api/users/${meData.user.id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ subscriptionType: 'free' }), // Ensure it matches your schema field
+          body: JSON.stringify({ subscriptionType: 'free', subscriptionStatus: 'active' }), // Ensure it matches your schema field
         })
 
         if (!updateRes.ok) {
@@ -99,7 +98,6 @@ export default function ChoosePlanPage(): React.JSX.Element {
         router.push('/')
         router.refresh()
       } else if (selectedPlan === 'pro') {
-        // --- LOGIC FOR PRO PLAN (Must go through Stripe) ---
         const checkoutRes = await fetch('/api/checkout', {
           method: 'POST',
         })
