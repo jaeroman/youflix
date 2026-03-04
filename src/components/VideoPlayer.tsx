@@ -16,7 +16,7 @@ export default function VideoPlayer({ playbackId, title }: VideoPlayerProps) {
       {/* Back Button */}
       <button
         onClick={() => router.back()}
-        className="absolute top-8 left-8 z-50 p-3 bg-black/50 hover:bg-black/80 text-white rounded-full transition"
+        className="absolute top-8 left-8 z-50 p-3 bg-black/50 hover:bg-black/80 text-white rounded-full transition hover:cursor-pointer"
       >
         ← Back
       </button>

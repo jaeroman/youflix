@@ -34,7 +34,7 @@ export default function MyListButton({ mediaId, collection, isCurrentlySaved }: 
     <button
       onClick={handleToggle}
       disabled={isLoading}
-      className={`flex items-center gap-2 px-6 py-3 font-bold rounded transition ${
+      className={`flex items-center gap-2 px-6 py-3 font-bold rounded transition hover:cursor-pointer ${
         isSaved
           ? 'bg-gray-800 text-white hover:bg-gray-700'
           : 'bg-white/20 text-white hover:bg-white/30 backdrop-blur-sm'
