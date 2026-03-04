@@ -96,7 +96,7 @@ export default function RegisterPage(): React.JSX.Element {
   }
 
   const inputClasses: string =
-    'w-[92%] px-4 py-3.5 bg-netflix-input border border-netflix-border rounded-md text-white text-[15px] outline-none transition-colors focus:border-netflix-red focus:ring-2 focus:ring-netflix-red/15 placeholder:text-[#8c8c8c]'
+    'w-[100%] px-4 py-3.5 bg-netflix-input border border-netflix-border rounded-md text-white text-[15px] outline-none transition-colors focus:border-netflix-red focus:ring-2 focus:ring-netflix-red/15 placeholder:text-[#8c8c8c]'
   const labelClasses: string = 'block text-[#b3b3b3] text-[13px] font-medium mb-1.5 tracking-wide'
 
   return (
