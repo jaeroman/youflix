@@ -31,9 +31,9 @@ export default function ManageBillingButton() {
     <button
       onClick={handleManageBilling}
       disabled={isLoading}
-      className="px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded font-bold transition disabled:opacity-50"
+      className="px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded font-bold transition disabled:opacity-50 hover:cursor-pointer"
     >
-      {isLoading ? 'Redirecting...' : 'Manage Billing'}
+      {isLoading ? 'Redirecting...' : 'Manage Subscription'}
     </button>
   )
 }

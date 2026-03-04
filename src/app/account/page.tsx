@@ -4,7 +4,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import Link from 'next/link'
-import ManageBillingButton from '@/app/account/ManageBillingButton'
+import ManageBillingButton from '@/components/ManageBillingButton'
 import ProfileForm from '@/app/account/ProfileForm'
 import LogoutButton from '@/components/LogoutButton'
 
