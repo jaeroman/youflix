@@ -11,17 +11,25 @@ import LogoutButton from '@/components/LogoutButton'
 export default async function AccountPage(): Promise<React.JSX.Element> {
   const payload = await getPayload({ config: configPromise })
   const headersList = await headers()
-  const { user } = await payload.auth({ headers: headersList })
+  const { user: authUser } = await payload.auth({ headers: headersList })
 
-  if (!user) {
+  if (!authUser) {
     redirect('/login')
   }
+
+  // Fetch the full user to ensure the avatar relation is populated with the image URL
+  const user = await payload.findByID({
+    collection: 'users',
+    id: authUser.id,
+    depth: 1,
+  })
 
   async function updateProfile(formData: FormData): Promise<{ success: boolean; error?: string }> {
     'use server'
 
     const newFirstName = formData.get('firstName') as string | null
     const newLastName = formData.get('lastName') as string | null
+    const avatarFile = formData.get('avatar') as File | null
 
     if (!newFirstName?.trim() || !newLastName?.trim()) {
       return { success: false, error: 'First name and last name are required.' }
@@ -33,12 +41,37 @@ export default async function AccountPage(): Promise<React.JSX.Element> {
 
     try {
       const payload = await getPayload({ config: configPromise })
+      let avatarId: string | undefined = undefined
+
+      // 1. Check if a file was actually selected (size > 0)
+      if (avatarFile && avatarFile.size > 0) {
+        const arrayBuffer = await avatarFile.arrayBuffer()
+        const buffer = Buffer.from(arrayBuffer)
+
+        // Upload the image to the Media collection
+        const media = await payload.create({
+          collection: 'media',
+          data: {
+            alt: `${newFirstName.trim()}'s Avatar`,
+          },
+          file: {
+            data: buffer,
+            name: avatarFile.name,
+            mimetype: avatarFile.type,
+            size: avatarFile.size,
+          },
+        })
+        avatarId = media.id as string
+      }
+
+      // 2. Update the user profile
       await payload.update({
         collection: 'users',
         id: user.id,
         data: {
           firstName: newFirstName.trim(),
           lastName: newLastName.trim(),
+          ...(avatarId ? { avatar: avatarId } : {}), // Only update avatar if a new one was uploaded
         },
       })
     } catch (error: unknown) {
@@ -63,6 +96,12 @@ export default async function AccountPage(): Promise<React.JSX.Element> {
       : user.subscriptionStatus === 'canceled'
         ? 'text-yellow-400'
         : 'text-[#8c8c8c]'
+
+  // Safely grab the avatar URL or fall back to your placeholder image
+  const avatarUrl =
+    typeof user.avatar === 'object' && user.avatar?.url
+      ? user.avatar.url
+      : '/avatar_placeholder.png'
 
   return (
     <>
@@ -97,6 +136,7 @@ export default async function AccountPage(): Promise<React.JSX.Element> {
               email={user.email}
               firstName={user.firstName || ''}
               lastName={user.lastName || ''}
+              avatarUrl={avatarUrl}
               updateAction={updateProfile}
             />
           </section>

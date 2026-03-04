@@ -7,6 +7,7 @@ import React from 'react'
 
 import config from '@/payload.config'
 import type { Media, Genre, Movie } from '@/payload-types'
+import MyListButton from '@/components/MyListButton'
 
 function getImageUrl(media: string | Media | null | undefined): string | null {
   if (!media || typeof media === 'string') return null
@@ -46,6 +47,11 @@ export default async function SingleMoviePage({
 
   const thumbnailUrl: string | null = getImageUrl(movie.thumbnail)
 
+  const isCurrentlySaved =
+    user?.myList?.some(
+      (item: any) => item.relationTo === 'movies' && item.value?.id === movie.id,
+    ) || false
+
   return (
     <>
       {/* ── Navbar ── */}
@@ -73,9 +79,15 @@ export default async function SingleMoviePage({
         </div>
         <div className="relative z-10 max-w-[650px]">
           <div className="flex items-center gap-3 text-[13px] text-[#999] mb-2">
-            {movie.year && <span className="bg-white/10 px-2.5 py-0.5 rounded">{movie.year}</span>}
+            {movie.year && (
+              <span className="bg-netflix-red px-2.5 py-0.5 rounded text-white font-semibold">
+                {movie.year}
+              </span>
+            )}
             {movie.genres && (
-              <span className="text-netflix-red">{getGenreNames(movie.genres)}</span>
+              <span className="bg-white px-2.5 py-0.5 rounded text-netflix-red font-semibold">
+                {getGenreNames(movie.genres)}
+              </span>
             )}
           </div>
           <h1 className="text-5xl font-extrabold m-0 mb-3 leading-tight max-md:text-[32px] max-[480px]:text-[26px]">
@@ -103,6 +115,12 @@ export default async function SingleMoviePage({
                 Subscribe to Watch
               </Link>
             )}
+
+            <MyListButton
+              mediaId={movie.id}
+              collection="movies"
+              isCurrentlySaved={isCurrentlySaved}
+            />
           </div>
         </div>
       </section>

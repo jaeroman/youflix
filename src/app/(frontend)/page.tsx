@@ -35,6 +35,15 @@ export default async function HomePage(): Promise<React.JSX.Element> {
     redirect('/subscribe')
   }
 
+  // Fetch the full user to ensure the polymorphic 'myList' is populated with actual media data (posters/titles)
+  const fullUser = await payload.findByID({
+    collection: 'users',
+    id: user.id,
+    depth: 2,
+  })
+
+  const myListItems = fullUser.myList || []
+
   const [moviesResult, showsResult] = await Promise.all([
     payload.find({ collection: 'movies', limit: 20, depth: 2 }),
     payload.find({ collection: 'shows', limit: 20, depth: 2 }),
@@ -53,11 +62,25 @@ export default async function HomePage(): Promise<React.JSX.Element> {
         <span className="text-[22px] md:text-[28px] font-extrabold text-netflix-red tracking-tight">
           YOUFLIX
         </span>
-        <div className="flex items-center gap-6 max-[480px]:hidden">
+        <div className="flex items-center gap-2 max-[480px]:hidden">
           {user ? (
             <>
-              <Link className="font-bold text-white hover:text-gray-300 transition" href="/account">
-                {user.firstName} {user.lastName}
+              <Link href="/account">
+                {typeof user.avatar === 'object' && user.avatar?.url ? (
+                  <img
+                    src={user.avatar.url}
+                    alt="User Avatar"
+                    className="w-10 h-10 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-gray-300" />
+                )}
+              </Link>
+              <Link
+                className="font-bold text-white hover:text-gray-300 transition mr-6 ml-2"
+                href="/account"
+              >
+                {user.firstName}
               </Link>
               {user.subscriptionType !== 'pro' && (
                 <Button text="Subscribe Now" link="/subscribe/upgrade" primary={false} />
@@ -100,9 +123,15 @@ export default async function HomePage(): Promise<React.JSX.Element> {
 
           <div className="relative z-20 max-w-2xl">
             <div className="flex gap-3 text-sm text-gray-300 mb-3 font-semibold">
-              {featured.year && <span>{featured.year}</span>}
+              {featured.year && (
+                <span className="bg-netflix-red px-2.5 py-0.5 rounded text-white font-semibold">
+                  {featured.year}
+                </span>
+              )}
               {featured.genres && (
-                <span className="text-netflix-red">{getGenreNames(featured.genres)}</span>
+                <span className="bg-white px-2.5 py-0.5 rounded text-netflix-red font-semibold">
+                  {getGenreNames(featured.genres)}
+                </span>
               )}
             </div>
             <h1 className="text-4xl md:text-6xl font-extrabold text-white mb-4 leading-tight">
@@ -133,9 +162,53 @@ export default async function HomePage(): Promise<React.JSX.Element> {
         <div className="h-24" />
       )}
 
+      {/* ── My List Row ── */}
+      {myListItems.length > 0 && (
+        <section className="px-5 md:px-12 mb-12 -mt-16 relative z-30">
+          <h2 className="text-xl md:text-[22px] font-bold text-white mb-4">My List</h2>
+          <ScrollableRow>
+            {myListItems.map((item: any, index: number) => {
+              const media = item.value
+
+              if (!media || typeof media === 'string') return null
+
+              const isMovie = item.relationTo === 'movies'
+              const linkHref = isMovie ? `/movies/${media.id}` : `/shows/${media.id}`
+              const imgUrl =
+                getImageUrl(isMovie ? media.thumbnail : media.coverImage) || '/placeholder.jpg'
+
+              return (
+                <Link
+                  href={linkHref}
+                  key={`${item.relationTo}-${media.id}-${index}`}
+                  className="relative flex-none w-[140px] md:w-[220px] aspect-[2/3] rounded-md overflow-hidden snap-start transition-transform duration-300 hover:scale-105 hover:z-10 group bg-[#222]"
+                >
+                  <img
+                    src={imgUrl}
+                    alt={media.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3 md:p-4">
+                    <p className="text-sm md:text-base font-bold text-white mb-1 line-clamp-2">
+                      {media.title}
+                    </p>
+                    <div className="flex items-center justify-between text-xs text-gray-300 mb-1">
+                      {media.year && <span>{media.year}</span>}
+                    </div>
+                  </div>
+                </Link>
+              )
+            })}
+          </ScrollableRow>
+        </section>
+      )}
+
       {/* ── Movies Row ── */}
-      {/* Negative top margin pulls the rows up to overlap the bottom of the Hero gradient slightly */}
-      <section className="px-5 md:px-12 mb-12 -mt-16 relative z-30">
+      {/* Negative top margin conditionally applied if My List is empty! */}
+      <section
+        className={`px-5 md:px-12 mb-12 relative z-30 ${myListItems.length === 0 ? '-mt-16' : ''}`}
+      >
         <h2 className="text-xl md:text-[22px] font-bold text-white mb-4">Trending Movies</h2>
         {movies.length === 0 ? (
           <p className="text-center py-10 text-[#666] text-base">
@@ -157,16 +230,19 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                     loading="lazy"
                     className="w-full h-full object-cover"
                   />
-                  {/* Hover Info Overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3 md:p-4">
                     <p className="text-sm md:text-base font-bold text-white mb-1 line-clamp-2">
                       {movie.title}
                     </p>
                     <div className="flex items-center gap-2 text-xs text-gray-300 mb-1">
-                      {movie.year && <span>{movie.year}</span>}
+                      {movie.year && (
+                        <span className="flex items-center justify-between text-xs text-gray-300 mb-1">
+                          {movie.year}
+                        </span>
+                      )}
                     </div>
                     {movie.genres && (
-                      <p className="text-[10px] md:text-[11px] text-netflix-red line-clamp-1">
+                      <p className="text-[10px] md:text-[11px] text-white line-clamp-1 font-semibold">
                         {getGenreNames(movie.genres)}
                       </p>
                     )}
@@ -201,7 +277,6 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                     loading="lazy"
                     className="w-full h-full object-cover"
                   />
-                  {/* Hover Info Overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3 md:p-4">
                     <p className="text-sm md:text-base font-bold text-white mb-1 line-clamp-2">
                       {show.title}
@@ -210,7 +285,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                       {show.year && <span>{show.year}</span>}
                     </div>
                     {show.genre && (
-                      <p className="text-[10px] md:text-[11px] text-netflix-red line-clamp-1">
+                      <p className="text-[10px] md:text-[11px] text-white line-clamp-1 font-semibold">
                         {getGenreNames(show.genre)}
                       </p>
                     )}

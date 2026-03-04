@@ -35,6 +35,12 @@ export const Users: CollectionConfig = {
       required: true,
     },
     {
+      name: 'avatar',
+      type: 'upload',
+      relationTo: 'media',
+      required: false,
+    },
+    {
       name: 'subscriptionStatus',
       type: 'select',
       options: ['active', 'inactive', 'canceled'],
@@ -64,6 +70,13 @@ export const Users: CollectionConfig = {
       defaultValue: ['user'],
       required: true,
       saveToJWT: true,
+    },
+    {
+      name: 'myList',
+      type: 'relationship',
+      relationTo: ['movies', 'shows'],
+      hasMany: true,
+      defaultValue: [],
     },
   ],
 }

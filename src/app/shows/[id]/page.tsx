@@ -7,6 +7,7 @@ import React from 'react'
 
 import config from '@/payload.config'
 import type { Media, Genre, Show, Season, Episode } from '@/payload-types'
+import MyListButton from '@/components/MyListButton'
 
 function getImageUrl(media: string | Media | null | undefined): string | null {
   if (!media || typeof media === 'string') return null
@@ -76,6 +77,10 @@ export default async function SingleShowPage({
 
   const coverUrl: string | null = getImageUrl(show.coverImage)
 
+  const isCurrentlySaved =
+    user?.myList?.some((item: any) => item.relationTo === 'shows' && item.value?.id === show.id) ||
+    false
+
   return (
     <>
       {/* ── Navbar ── */}
@@ -103,8 +108,16 @@ export default async function SingleShowPage({
         </div>
         <div className="relative z-10 max-w-[650px]">
           <div className="flex items-center gap-3 text-[13px] text-[#999] mb-2">
-            {show.year && <span className="bg-white/10 px-2.5 py-0.5 rounded">{show.year}</span>}
-            {show.genre && <span className="text-netflix-red">{getGenreNames(show.genre)}</span>}
+            {show.year && (
+              <span className="bg-netflix-red px-2.5 py-0.5 rounded text-white font-semibold">
+                {show.year}
+              </span>
+            )}
+            {show.genre && (
+              <span className="bg-white px-2.5 py-0.5 rounded text-netflix-red font-semibold">
+                {getGenreNames(show.genre)}
+              </span>
+            )}
             {seasons.length > 0 && (
               <span className="text-[#999]">
                 {seasons.length} Season{seasons.length !== 1 ? 's' : ''}
@@ -119,6 +132,7 @@ export default async function SingleShowPage({
               {show.description}
             </p>
           )}
+          <MyListButton mediaId={show.id} collection="shows" isCurrentlySaved={isCurrentlySaved} />
         </div>
       </section>
 

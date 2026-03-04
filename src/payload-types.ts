@@ -135,11 +135,24 @@ export interface User {
   id: string;
   firstName: string;
   lastName: string;
+  avatar?: (string | null) | Media;
   subscriptionStatus: 'active' | 'inactive' | 'canceled';
   subscriptionType: 'free' | 'pro';
   stripeCustomerId?: string | null;
   stripeSubscriptionId?: string | null;
   roles: ('admin' | 'editor' | 'user')[];
+  myList?:
+    | (
+        | {
+            relationTo: 'movies';
+            value: string | Movie;
+          }
+        | {
+            relationTo: 'shows';
+            value: string | Show;
+          }
+      )[]
+    | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -179,6 +192,34 @@ export interface Media {
   focalY?: number | null;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "movies".
+ */
+export interface Movie {
+  id: string;
+  title: string;
+  description?: string | null;
+  year?: number | null;
+  genres?: (string | Genre)[] | null;
+  thumbnail: string | Media;
+  /**
+   * The Mux Playback ID for the video stream
+   */
+  videoPlaybackId?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "genres".
+ */
+export interface Genre {
+  id: string;
+  name: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Top-level container for TV Shows
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -191,16 +232,6 @@ export interface Show {
   year?: number | null;
   coverImage?: (string | null) | Media;
   genre?: (string | Genre)[] | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "genres".
- */
-export interface Genre {
-  id: string;
-  name: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -235,24 +266,6 @@ export interface Episode {
    * Please select a Show first to see available seasons.
    */
   season: string | Season;
-  videoPlaybackId?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "movies".
- */
-export interface Movie {
-  id: string;
-  title: string;
-  description?: string | null;
-  year?: number | null;
-  genres?: (string | Genre)[] | null;
-  thumbnail: string | Media;
-  /**
-   * The Mux Playback ID for the video stream
-   */
   videoPlaybackId?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -358,11 +371,13 @@ export interface PayloadMigration {
 export interface UsersSelect<T extends boolean = true> {
   firstName?: T;
   lastName?: T;
+  avatar?: T;
   subscriptionStatus?: T;
   subscriptionType?: T;
   stripeCustomerId?: T;
   stripeSubscriptionId?: T;
   roles?: T;
+  myList?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
